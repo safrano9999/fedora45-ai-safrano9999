@@ -69,12 +69,24 @@ CITADEL_CAPABILITIES=NET_ADMIN,NET_RAW
 
 CITADEL_DEVICES=/dev/net/tun
 
-#required: KACHELMANN published WebUI port
-KACHELMANN_PUBLISH_PORT=11040
+#default-preset: 127.0.0.1
+KACHELMANN_PUBLISH_HOST=127.0.0.1
 
-#default-preset: 11041
-# Host mapping only; KACHELMANN_MCP_ENABLED controls whether HTTP MCP starts.
-KACHELMANN_MCP_PUBLISH_PORT=11041
+#default-preset: 8080
+KACHELMANN_PUBLISH_PORT=8080
+
+#default-preset: 127.0.0.1
+KACHELMANN_MCP_PUBLISH_HOST=127.0.0.1
+
+#default-preset: 8000
+KACHELMANN_MCP_PUBLISH_PORT=8000
+
+#optional: Host theme directory bind, e.g. ../KACHELMANN-themes/themes:/opt/kachelmann/themes:ro,z
+KACHELMANN_THEME_VOLUMES=
+
+ADDITIONAL_LINE_02=NoNewPrivileges=true
+
+ADDITIONAL_LINE_03=Pull=never
 
 #required: JUGO published host port
 JUGO_PUBLISH_PORT=11020
