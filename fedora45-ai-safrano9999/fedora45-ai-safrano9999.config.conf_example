@@ -316,10 +316,6 @@ KACHELMANN_THEME=
 #default-preset: 1
 KACHELMANN_LIST=1
 
-# Trusted reverse-proxy IPs for HTTPS login behind a proxy
-#default-preset: 127.0.0.1
-FORWARDED_ALLOW_IPS=127.0.0.1
-
 #default-preset: 8080
 KACHELMANN_PORT=8080
 
