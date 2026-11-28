@@ -5,7 +5,7 @@ USER root
 COPY build/ /tmp/fedora45-ai-kachelmann/build/
 COPY build.conf fedora45-ai-kachelmann.*_example /tmp/fedora45-ai-kachelmann/
 # Git ADD is pinned to the reviewed commit from the repository's default branch.
-ADD --keep-git-dir=true https://github.com/safrano9999/KACHELMANN.git#18a85c248feb0e48ac404827b3dad6a3ca6967ff /tmp/fedora45-ai-kachelmann/safrano9999/KACHELMANN/
+ADD --keep-git-dir=true https://github.com/safrano9999/KACHELMANN.git#55e87b4ea3a1bf056ec23dc1ee1e747fa1255696 /tmp/fedora45-ai-kachelmann/safrano9999/KACHELMANN/
 RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
     /tmp/fedora45-ai-kachelmann/build/assemble-runtime.sh \
  && find /tmp/fedora45-ai-kachelmann/safrano9999 -name .git -type d -prune -exec rm -rf {} +

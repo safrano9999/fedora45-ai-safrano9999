@@ -12,7 +12,7 @@ ADD --keep-git-dir=true https://github.com/safrano9999/JUGO.git#62982bcbda9a0efe
 ADD --keep-git-dir=true https://github.com/safrano9999/PV_D-A-CH.git#e49a4e7f0402412d08a5cc53764f0961a9ac8152 /tmp/fedora45-ai-safrano9999/safrano9999/PV_D-A-CH/
 ADD --keep-git-dir=true https://github.com/safrano9999/KIWIX_BRIDGE.git#1d8936c818624db1c61076e68a7731ef292e0fb4 /tmp/fedora45-ai-safrano9999/safrano9999/KIWIX_BRIDGE/
 ADD --keep-git-dir=true https://github.com/safrano9999/NAPOLEON_HILLS_AI_MASTERMIND_CLASSES.git#33ec0c9a2c3943c02818bfd56b2333d6479e83ff /tmp/fedora45-ai-safrano9999/safrano9999/NAPOLEON_HILLS_AI_MASTERMIND_CLASSES/
-ADD --keep-git-dir=true https://github.com/safrano9999/SOLANA_AIRGAPPED_DEBIAN_WORKFLOW.git#0470d761cde61128ac223465d351482ef1b8899b /tmp/fedora45-ai-safrano9999/safrano9999/SOLANA_AIRGAPPED_DEBIAN_WORKFLOW/
+ADD --keep-git-dir=true https://github.com/safrano9999/SOLANA_AIRGAPPED_DEBIAN_WORKFLOW.git#b3298e6319401c00ed0898218e38c5617afa3b23 /tmp/fedora45-ai-safrano9999/safrano9999/SOLANA_AIRGAPPED_DEBIAN_WORKFLOW/
 ADD --keep-git-dir=true https://github.com/safrano9999/NaturalGrounding-Tiktok-Ying-Video-Manager.git#823cfabaae775bb165717aebaf81ba11ee644627 /tmp/fedora45-ai-safrano9999/safrano9999/NaturalGrounding-Tiktok-Ying-Video-Manager/
 RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
     /tmp/fedora45-ai-safrano9999/build/assemble-runtime.sh \
