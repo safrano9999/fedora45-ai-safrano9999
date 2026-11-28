@@ -137,7 +137,7 @@
       "release_line": "45",
       "containerfile": "fedora45-ai-core-pre/Containerfile",
       "stage": "ai-core-pre",
-      "digest": "sha256:ea6d638d83c7bf2f4dd082e804c4a125feee764ba82e3e7798148673e445a496"
+      "digest": "sha256:1bd80cd53c142fe07d25dac925494e02fa7aec33534ea30440e74f85014359a1"
     }
   ]
 }
