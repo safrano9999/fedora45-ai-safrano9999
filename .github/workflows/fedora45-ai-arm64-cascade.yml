@@ -382,3 +382,9 @@ jobs:
               openclaw plugins inspect "$plugin" --json | jq -e --arg id "$plugin" ".plugin.id == \$id and .plugin.enabled == true and .plugin.status == \"loaded\" and (.install.installPath | length > 0)" >/dev/null
             done
           '
+      - name: Verify VikAI provisioning against the installed OpenClaw schema
+        if: inputs.build_series == ''
+        run: |
+          docker run --rm -i --network none --entrypoint python3 \
+            "ghcr.io/safrano9999/fedora45-ai-arm64-full:$CASCADE_TAG" \
+            < .github/scripts/smoke-vikai-agents.py
