@@ -124,6 +124,12 @@ jobs:
               openclaw plugins inspect "$plugin" --json | jq -e --arg id "$plugin" ".plugin.id == \$id and .plugin.enabled == true and .plugin.status == \"loaded\" and (.install.installPath | length > 0)" >/dev/null
             done
           '
+      - name: Verify shared OpenClaw hostname policy on ARM64
+        run: |
+          docker run --rm -i --entrypoint bash \
+            "ghcr.io/safrano9999/fedora45-ai-arm64-core:$CASCADE_TAG" \
+            < .github/scripts/check-openclaw-hostname-policy.sh
+
   base:
     name: Build ARM64 base
     if: ${{ !cancelled() && needs.resolve.result == 'success' && (needs.core.result == 'success' || inputs.start_layer == 'base') }}

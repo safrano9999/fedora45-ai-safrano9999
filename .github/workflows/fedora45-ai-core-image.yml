@@ -302,20 +302,8 @@ jobs:
             test -s /etc/cron.d/litellm-free
             test "$(systemctl is-enabled crond.service)" = enabled
           '
-          docker run --rm \
-            --entrypoint bash \
-            "$image" -lc '
-            set -euo pipefail
-            export OPENCLAW_WEB_FETCH_ALLOWED_HOSTNAMES=host.containers.internal
-            if ! /usr/local/bin/openclaw-ephemeral.py configure; then
-              # This default fixture receives no runtime credentials.
-              openclaw config validate || true
-              openclaw plugins registry --refresh || true
-              exit 1
-            fi
-            openclaw config validate
-            python3 -c '\''import json; c=json.load(open("/root/.openclaw/openclaw.json")); assert c["tools"]["web"]["fetch"]["ssrfPolicy"] == {"allowedHostnames": ["host.containers.internal"]}'\''
-          '
+          docker run --rm -i --entrypoint bash "$image" \
+            < .github/scripts/check-openclaw-hostname-policy.sh
           docker run --rm \
             -e MCP_SERVER_URL=http://kachelmann-mcp:11041/mcp \
             -e MCP_SERVER_BEARER=workflow-hermes-secret \
