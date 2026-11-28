@@ -54,6 +54,19 @@ def gh_json(endpoint: str) -> dict[str, Any]:
     return payload
 
 
+def latest_apk_release(repository: str) -> dict[str, Any]:
+    """Resolve the latest stable app version independently of container releases."""
+    tags = run_text([
+        "gh", "api", "--paginate", f"repos/{repository}/releases?per_page=100",
+        "--jq", ".[] | select(.draft == false and .prerelease == false) | .tag_name",
+    ]).splitlines()
+    versions = [tag for tag in tags if RELEASE_TAG.fullmatch(tag)]
+    if not versions:
+        raise StageError("No published stable KACHELMANN app release found")
+    tag = max(versions, key=lambda value: tuple(map(int, value.split("."))))
+    return gh_json(f"repos/{repository}/releases/tags/{tag}")
+
+
 def download_asset(repository: str, asset: dict[str, Any], target: Path) -> None:
     asset_id = asset.get("id")
     if not isinstance(asset_id, int) or asset_id < 1:
@@ -217,7 +230,7 @@ def main() -> int:
     try:
         if not os.environ.get("GH_TOKEN"):
             raise StageError("GH_TOKEN is required to read the KACHELMANN release")
-        release = gh_json(f"repos/{arguments.repository}/releases/latest")
+        release = latest_apk_release(arguments.repository)
         tag, apk_asset, checksum_asset = release_assets(release)
         with tempfile.TemporaryDirectory(prefix="kachelmann-apk-") as raw_directory:
             directory = Path(raw_directory)
