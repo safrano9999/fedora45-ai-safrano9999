@@ -100,6 +100,11 @@ LITELLM_FREE_PROVIDER=litellm-free
 #required: published host bind address
 FASTAPI_HOST=127.0.0.1
 
+# Recover Gateway locks after the Podman supervisor verifies the previous owner stopped.
+#choices: 0 1
+#default-preset: 1
+OPENCLAW_EPHEMERAL_RECOVER_LOCK=1
+
 # Trusted reverse-proxy IP addresses or CIDRs, comma-separated (not URLs).
 # Loopback preset for Tailscale Serve forwarding locally to the gateway.
 # Leave blank when no reverse proxy should be trusted.
@@ -201,10 +206,15 @@ CITADEL_TAILSCALE_SERVE=full
 #default-preset: 0
 TS_USERSPACE=0
 
-# Keep downloaded logos between scans. Volume mounts are configured separately.
+# Synchronize saved logos on scan. Set to 0 to keep the last logo on a miss.
 #choices: 0 1
 #default-preset: 1
 CITADEL_LOGO_PERSISTENT=1
+
+# Prefer a running container's citadel.title label for its dashboard tile.
+#choices: 0 1
+#default-preset: 0
+CITADEL_OVERWRITE_TITLES=0
 
 # Maximum HTML report download size in MiB; empty uses 5.
 #default-preset: 5

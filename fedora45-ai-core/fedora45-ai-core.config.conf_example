@@ -95,6 +95,11 @@ LITELLM_FREE_PROVIDER=litellm-free
 #required: published host bind address
 FASTAPI_HOST=127.0.0.1
 
+# Recover Gateway locks after the Podman supervisor verifies the previous owner stopped.
+#choices: 0 1
+#default-preset: 1
+OPENCLAW_EPHEMERAL_RECOVER_LOCK=1
+
 # Trusted reverse-proxy IP addresses or CIDRs, comma-separated (not URLs).
 # Loopback preset for Tailscale Serve forwarding locally to the gateway.
 # Leave blank when no reverse proxy should be trusted.
