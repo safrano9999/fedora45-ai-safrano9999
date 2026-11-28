@@ -8,6 +8,12 @@ on:
         required: true
         default: "2026.9.17.28"
         type: string
+      start_layer:
+        description: "First rebuilt layer to include in the manifests"
+        required: true
+        type: choice
+        options: [core-pre, core]
+        default: core-pre
       publish_latest:
         description: "Also publish the multi-architecture latest tags"
         required: true
@@ -39,6 +45,7 @@ jobs:
       - name: Combine verified amd64 and arm64 manifests
         env:
           SOURCE_TAG: ${{ inputs.source_tag }}
+          START_LAYER: ${{ inputs.start_layer }}
           PUBLISH_LATEST: ${{ inputs.publish_latest }}
         shell: bash
         run: |
@@ -62,9 +69,14 @@ jobs:
             [full]="fedora45-ai-arm64-full"
           )
 
+          stages=(core base kachelmann safrano9999 full)
+          if [[ "$START_LAYER" == core-pre ]]; then
+            stages=(core-pre "${stages[@]}")
+          fi
+
           # Resolve every stage before moving any generic/latest reference.
           declare -A amd_digests arm_digests
-          for stage in core-pre core base kachelmann safrano9999 full; do
+          for stage in "${stages[@]}"; do
             generic="${REGISTRY}/${images[$stage]}"
             amd64="${generic}-amd64"
             arm64="${REGISTRY}/${arm_images[$stage]}"
@@ -76,7 +88,7 @@ jobs:
             arm_digests[$stage]="$arm_digest"
           done
 
-          for stage in core-pre core base kachelmann safrano9999 full; do
+          for stage in "${stages[@]}"; do
             generic="${REGISTRY}/${images[$stage]}"
             amd64="${generic}-amd64"
             arm64="${REGISTRY}/${arm_images[$stage]}"
