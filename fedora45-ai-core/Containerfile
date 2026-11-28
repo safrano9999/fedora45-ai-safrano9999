@@ -6,7 +6,7 @@ ARG MCP_BRIDGE_RELEASE=2026.11.3
 ADD https://github.com/safrano9999/openclaw-ephemeral.git#f92d4fdffd0a9877d5b9a43104f102eba3178b33 /sources/openclaw-ephemeral/
 ADD https://github.com/safrano9999/hermes-ephemeral.git#218db76ac20faa39f2d9d71810a7b5e735072597 /sources/hermes-ephemeral/
 ADD https://github.com/safrano9999/opencode-ephemeral.git#e512153df358114f258ba591bfe01c56eb41aed0 /sources/opencode-ephemeral/
-ADD https://github.com/f24sales/litellm-free.git#818bcd2017b2795ab12f92c30d78cdafc51634c7 /sources/litellm-free/
+ADD https://github.com/f24sales/litellm-free.git#031ef7cd68d938653e1384843023b377e010e80b /sources/litellm-free/
 RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
     gh release download "${MCP_BRIDGE_RELEASE}" --repo safrano9999/openclaw-mcp-server-bridge \
       --pattern openclaw-mcp-server-bridge-latest.zip \
@@ -14,8 +14,8 @@ RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
  && cd /sources/mcp-bridge && sha256sum -c openclaw-mcp-server-bridge-latest.zip.sha256
 FROM ${AI_CORE_PRE_IMAGE} AS ai-core
 
-ARG OPENCLAW_VERSION=2026.11.3
-ARG OPENCLAW_UPSTREAM_SHA=847611dcaa3bf0e2783335f961dd1fd0580e4d9f
+ARG OPENCLAW_VERSION=2026.11.10
+ARG OPENCLAW_UPSTREAM_SHA=6ea542fd97e2876aa4c871ccc494ed5419a03c5c
 
 LABEL org.opencontainers.image.title="fedora45-ai-core" \
       org.opencontainers.image.description="Ephemeral OpenClaw, Hermes configuration, plugins and systemd runtime on Core-pre." \

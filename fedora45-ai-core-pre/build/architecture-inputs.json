@@ -1,6 +1,6 @@
 {
   "checked_at": "2026-11-07T22:37:11.672613+00:00",
-  "openclaw_version": "2026.11.3",
+  "openclaw_version": "2026.11.10",
   "node_version": "26.13.1",
   "architectures": {
     "amd64": {
@@ -34,19 +34,19 @@
   },
   "npm": {
     "opencode-ai": {
-      "version": "1.19.5",
-      "integrity": "sha512-tEqMvQahfhdDj8vceYpXtoIrvjPXm5XRfetWnPN5YISueU7adNx9JcUA3zZ+2GKuDVgDpGdQe1ZLtCZDjqodvA=="
+      "version": "1.19.6",
+      "integrity": "sha512-x0yTvlq3Cyhp3z1IhsNlktLa9M/FSbpMWiDlcGljKMTlBKdHM/um/03JedJa71N2yNlHkOvOPI0H4tbyXuuGwA=="
     },
     "@grinev/opencode-telegram-bot": {
-      "version": "0.27.1",
-      "integrity": "sha512-NfoxDe37eyPHv0Eul6hAK50krNGaRFwoZ7EUBYqI4oTBvOFtZxKOoSMz+To+MWVgOAKwEpVlunD2HZk01ZdC/g=="
+      "version": "0.29.0",
+      "integrity": "sha512-p606uGWxIi7YB5QN2QuAkUU84CyvTvcaTXG9OcixY2uy46Y49AfZw7kW9DzZlzL/GNwnHre8u1AFEUGLQbT8Yg=="
     }
   },
   "hermes": {
     "branch": "main",
-    "commit": "b2c6bc4e1e183263907cf81cf070aa8ebdd5a553",
-    "date": "2026-11-15T02:50:26Z",
-    "base_version": "0.23.1",
-    "distance": 1
+    "commit": "8fc0374447313e276f6b9a2764bfc750190c966a",
+    "date": "2026-11-24T07:04:14Z",
+    "base_version": "0.23.4",
+    "distance": 0
   }
 }

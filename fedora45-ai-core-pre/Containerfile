@@ -16,18 +16,18 @@ ADD --checksum=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a79777794
 
 # Upstream PR #143063: accept the profile's state.db through a persistent-volume symlink.
 FROM scratch AS hermes-profile-store-fix
-COPY build/hermes-profile-store.patch /profile-store.patch
+COPY build/hermes-profile-store-scoped.patch /profile-store.patch
 COPY build/install-hermes-runtime.py /install-hermes-runtime.py
 
-FROM registry.fedoraproject.org/fedora:45@sha256:ea6d638d83c7bf2f4dd082e804c4a125feee764ba82e3e7798148673e445a496 AS ai-core-pre
+FROM registry.fedoraproject.org/fedora:45@sha256:1bd80cd53c142fe07d25dac925494e02fa7aec33534ea30440e74f85014359a1 AS ai-core-pre
 # Official Fedora 45 Stable index, with native amd64 and arm64 manifests.
 
 ARG TARGETARCH
 ARG WEBHOOK_VERSION
-# Pinned snapshot of upstream main (2026-11-15T02:50:26Z).
-ARG HERMES_VERSION=0.23.1
-ARG HERMES_COMMIT=b2c6bc4e1e183263907cf81cf070aa8ebdd5a553
-ARG HERMES_DISTANCE=1
+# Pinned upstream Hermes Agent release.
+ARG HERMES_VERSION=0.23.4
+ARG HERMES_COMMIT=8fc0374447313e276f6b9a2764bfc750190c966a
+ARG HERMES_DISTANCE=0
 ARG VDITOR_VERSION
 ARG FEDORA_REPOMD_KEY
 ARG UV_VERSION
@@ -35,7 +35,7 @@ ARG UV_INSTALLER_SHA256
 ARG FUGU_COMMIT
 ARG CLOUDFLARED_VERSION
 ARG CLOUDFLARED_SHA256
-ARG OPENCLAW_VERSION=2026.11.3
+ARG OPENCLAW_VERSION=2026.11.10
 # Optional source override for this stable version. Empty uses its release tag.
 ARG OPENCLAW_UPSTREAM_SHA=
 ARG CODEX_VERSION
@@ -59,8 +59,8 @@ ARG CLAUDE_CODE_SHA256
 ARG VDITOR_SHA256
 ARG NPM_VERSION
 ARG NPM_SHA256
-ARG OPENCODE_VERSION=1.19.5
-ARG OPENCODE_TELEGRAM_VERSION=0.27.1
+ARG OPENCODE_VERSION=1.19.6
+ARG OPENCODE_TELEGRAM_VERSION=0.29.0
 
 LABEL org.opencontainers.image.title="fedora45-ai-core-pre" \
       org.opencontainers.image.description="Heavy generic Fedora 45 AI toolchain foundation without Safrano project content or ephemeral runtime configuration." \

@@ -7,9 +7,9 @@ COPY build/ /tmp/fedora45-ai-base/build/
 COPY build.conf fedora45-ai-base.*_example /tmp/fedora45-ai-base/
 # Git ADD is pinned to the reviewed commit from each repository's default branch.
 ADD --keep-git-dir=true https://github.com/safrano9999/WELCOME.git#6dbf821440deb15b8e3f9a18af19aca3cea96001 /tmp/fedora45-ai-base/safrano9999/WELCOME/
-ADD --keep-git-dir=true https://github.com/safrano9999/CITADEL.git#e12e88dd973b8f1dacf58710f0724d001ef6e2d6 /tmp/fedora45-ai-base/safrano9999/CITADEL/
+ADD --keep-git-dir=true https://github.com/safrano9999/CITADEL.git#f7eea163db939d0f0f6ba8e3de063118667ffad8 /tmp/fedora45-ai-base/safrano9999/CITADEL/
 ADD --keep-git-dir=true https://github.com/safrano9999/NEXTCLOUD.git#db75a0e29dda31281d707d221b5be9bef00ae328 /tmp/fedora45-ai-base/safrano9999/NEXTCLOUD/
-ADD --keep-git-dir=true https://github.com/safrano9999/CODEANALYST.git#d0629b4aba28c0875f1bff856186670502cbde31 /tmp/fedora45-ai-base/safrano9999/CODEANALYST/
+ADD --keep-git-dir=true https://github.com/safrano9999/CODEANALYST.git#d0c52ee4f16c21ef537ae548ccbb7d9673d48af3 /tmp/fedora45-ai-base/safrano9999/CODEANALYST/
 ADD --keep-git-dir=true https://github.com/safrano9999/DIESDAS-.git#ff5bb308a51d9d7d632a56c22297adfa4fde629f /tmp/fedora45-ai-base/safrano9999/DIESDAS-/
 ADD --keep-git-dir=true https://github.com/safrano9999/safrano9999-paper.git#b87fc2858d0e5d33fb269c48b6998ed596243e40 /tmp/fedora45-ai-base/safrano9999/safrano9999-paper/
 RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \

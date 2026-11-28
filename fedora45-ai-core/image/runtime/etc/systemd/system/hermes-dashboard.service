@@ -2,6 +2,7 @@
 Description=Hermes Agent dashboard
 Requires=hermes.service
 After=hermes.service
+PartOf=hermes.service
 
 [Service]
 Type=simple
@@ -14,4 +15,4 @@ RestartSec=5
 TimeoutStartSec=150
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target hermes.service
