@@ -16,10 +16,22 @@ new = """// Safrano: optional tts.providers.<id>.fallbackOrder, lower values fir
 \t};
 \treturn [...providers ?? registry.listSpeechProviders(cfg)].toSorted((a, b) =>
 \t\torder(a) - order(b) || compareSpeechProviderOrder(a, b));"""
+# OpenClaw 2026.11.10 minifies the parameter names as well as whitespace.
+# Match the complete function so the directive parser's independent sort is untouched.
+minified = (
+    "function sortSpeechProvidersForAutoSelection(e,t,n=defaultProviderRegistry)"
+    "{return(t??n.listSpeechProviders(e)).toSorted(compareSpeechProviderOrder)}"
+)
+expanded = "function sortSpeechProvidersForAutoSelection(cfg, providers, registry=defaultProviderRegistry) {\n" + new + "\n}"
 patched = 0
 for path in dist.glob("*.mjs"):
     source = path.read_text()
     if new in source:
+        patched += 1
+    elif minified in source:
+        if source.count(minified) != 1:
+            raise SystemExit(f"Ambiguous OpenClaw TTS provider-order function in {path.name}")
+        path.write_text(source.replace(minified, expanded))
         patched += 1
     else:
         for old in old_forms:
