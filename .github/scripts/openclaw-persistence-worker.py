@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# Source of truth: SCRIPTS/githubactions. Generated copies are overwritten.
+"""Exercise native plugin loading, credentials and readiness in one container."""
+
+import http.server
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import threading
+import time
+import urllib.request
+
+
+def run(*command):
+    return subprocess.run(command, check=True, text=True, capture_output=True, timeout=240)
+
+
+root = Path("/root/.openclaw")
+if os.environ.get("TEST_PREFLIGHT") == "1":
+    run("python3", "/test-clean-build-state.py")
+# Packaged checks must find a clean image without running the cleanup themselves.
+for name in ("state", "client", "agents", "openclaw.json"):
+    assert not (root / name).exists(), f"Image contains instance data: {name}"
+run("persistainer")
+assert (root / "state").is_symlink() and (root / "client").is_symlink()
+assert not (root / "openclaw.json").exists()
+
+
+class Provider(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps({"object": "list", "data": [
+            {"id": "model-a", "object": "model"}, {"id": "model-b", "object": "model"},
+        ]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 19444), Provider)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+generation = int(os.environ["TEST_GENERATION"])
+model = "model-a" if generation == 1 else "model-b"
+os.environ.update({
+    "OPENAI_V1_PROVIDER": "fixture", "OPENAI_V1_URL": "http://127.0.0.1:19444/v1",
+    "OPENAI_V1_KEY": "fixture-key", "OPENAI_V1_API_KEY_ALIAS": "FIXTURE_API_KEY",
+    "OPENCLAW_DEFAULT_PROVIDER": "fixture", "OPENCLAW_DEFAULT_LLM": model,
+    "OPENCLAW_MODEL": f"fixture/{model}", "OPENCLAW_NOTE_FULL_MODE": "0",
+    "OPENCLAW_GATEWAY_TOKEN": "fixture-gateway-token",
+    "OPENCLAW_ALLOWED_HOSTNAMES": "127.0.0.1,localhost",
+    "OPENCLAW_CONTROL_UI_ALLOWED_ORIGINS": "http://127.0.0.1:18789",
+    "OPENCLAW_HEARTBEAT_AUTOMATIONS": "0", "OPENCLAW_DISABLE_BONJOUR": "1",
+})
+gateway = None
+log = Path("/tmp/openclaw-persistence-gateway.log")
+try:
+    print(run("openclaw-ephemeral.py", "configure").stdout, flush=True)
+    run("openclaw", "config", "validate")
+    config = json.loads((root / "openclaw.json").read_text())
+    assert config["agents"]["defaults"]["model"]["primary"] == f"fixture/{model}"
+    assert "installs" not in config["plugins"]
+    for plugin in ("codex", "brave", "mai-transcribe", "speaches", "openclaw-mcp-server-bridge"):
+        payload = json.loads(run("openclaw", "plugins", "inspect", plugin, "--json").stdout)
+        assert payload["plugin"]["enabled"] and payload["plugin"]["status"] == "loaded", payload
+        if plugin == "codex":
+            assert payload["plugin"]["origin"] in ("global", "bundled"), payload
+    with log.open("w") as output:
+        gateway = subprocess.Popen(["openclaw", "gateway", "run", "--bind", "lan", "--port", "18789", "--auth", "token"], stdout=output, stderr=subprocess.STDOUT)
+    deadline = time.monotonic() + 180
+    while True:
+        if gateway.poll() is not None:
+            raise RuntimeError("Gateway exited before readiness")
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:18789/ready", timeout=2) as response:
+                if response.status == 200:
+                    break
+        except OSError:
+            pass
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Gateway did not become ready")
+        time.sleep(1)
+    gateway.terminate()
+    gateway.wait(timeout=30)
+    gateway = None
+    state = root / "state/openclaw.sqlite"
+    client = root / "client/credentials.sqlite"
+    assert client.stat().st_size > 0
+    with sqlite3.connect(state.resolve().as_uri() + "?mode=ro", uri=True) as database:
+        assert database.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+    with sqlite3.connect(client.resolve().as_uri() + "?mode=ro", uri=True) as database:
+        assert database.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+    identity = {"state_inode": state.stat().st_ino, "client_inode": client.stat().st_ino}
+    sentinel = root / "workspace/persistence-test.json"
+    if generation == 1:
+        sentinel.write_text(json.dumps(identity))
+    else:
+        assert json.loads(sentinel.read_text()) == identity
+    print(f"Container {generation}: gateway ready, native plugins loaded, credentials retained.", flush=True)
+except subprocess.CalledProcessError as exc:
+    print(exc.stdout or "")
+    print(exc.stderr or "")
+    raise
+finally:
+    if gateway is not None:
+        gateway.terminate()
+        gateway.wait(timeout=30)
+    if log.exists():
+        print(log.read_text()[-16000:])
+    server.shutdown()

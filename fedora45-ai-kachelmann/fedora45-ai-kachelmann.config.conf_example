@@ -41,6 +41,7 @@ CLOUDFLARED_START=0
 #named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/workspace /root/.openclaw/workspace dir
 #named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/agents /root/.openclaw/agents dir
 #named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/state /root/.openclaw/state dir
+#named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/client /root/.openclaw/client dir
 #named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/backups /root/.openclaw/backups dir
 #named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/session-sqlite-migration-runs /root/.openclaw/session-sqlite-migration-runs dir
 #named-volume: /named_volumes/OPENCLAW /named_volumes/OPENCLAW/skills /root/.openclaw/skills dir
@@ -160,9 +161,6 @@ HERMES_PERSISTENT=1
 HERMES_WEBHOOK_HOST=0.0.0.0
 
 HERMES_WEBHOOK_PORT=8644
-
-#required: CODEANALYST internal web UI port
-CODEANALYST_PORT=11010
 
 # WebUI transport is independent of the optional Caddyfile export.
 #choices: tcp unix
@@ -303,6 +301,9 @@ CITADEL_CLOUDFLARE_ZONE_ID=
 
 #default-preset: insert later
 CITADEL_CLOUDFLARE_TUNNEL_ID=
+
+#required: CODEANALYST internal web UI port
+CODEANALYST_PORT=11010
 
 #container-command: image
 

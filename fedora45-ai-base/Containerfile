@@ -7,7 +7,7 @@ COPY build/ /tmp/fedora45-ai-base/build/
 COPY build.conf fedora45-ai-base.*_example /tmp/fedora45-ai-base/
 # Git ADD is pinned to the reviewed commit from each repository's default branch.
 ADD --keep-git-dir=true https://github.com/safrano9999/WELCOME.git#6dbf821440deb15b8e3f9a18af19aca3cea96001 /tmp/fedora45-ai-base/safrano9999/WELCOME/
-ADD --keep-git-dir=true https://github.com/safrano9999/CITADEL.git#7e56c883086cd551aaad1f541695a8b8f33e769e /tmp/fedora45-ai-base/safrano9999/CITADEL/
+ADD --keep-git-dir=true https://github.com/safrano9999/CITADEL.git#45c4f753c23e29f0d85f04a494bc1cdd8a648793 /tmp/fedora45-ai-base/safrano9999/CITADEL/
 ADD --keep-git-dir=true https://github.com/safrano9999/NEXTCLOUD.git#db75a0e29dda31281d707d221b5be9bef00ae328 /tmp/fedora45-ai-base/safrano9999/NEXTCLOUD/
 ADD --keep-git-dir=true https://github.com/safrano9999/CODEANALYST.git#d0c52ee4f16c21ef537ae548ccbb7d9673d48af3 /tmp/fedora45-ai-base/safrano9999/CODEANALYST/
 ADD --keep-git-dir=true https://github.com/safrano9999/DIESDAS-.git#ff5bb308a51d9d7d632a56c22297adfa4fde629f /tmp/fedora45-ai-base/safrano9999/DIESDAS-/
@@ -112,7 +112,7 @@ RUN --network=none \
  && rm -rf /opt/safrano9999/*/image/runtime
 
 RUN /usr/local/bin/openclaw-ephemeral.py configure \
- && find /root/.openclaw -maxdepth 1 -name 'openclaw.json*' -delete
+ && python3 /usr/local/libexec/openclaw-clean-build-state.py
 
 RUN while IFS= read -r unit || [ -n "$unit" ]; do \
       [ -n "$unit" ] || continue; \

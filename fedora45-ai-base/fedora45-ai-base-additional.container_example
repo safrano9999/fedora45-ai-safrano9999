@@ -1,3 +1,7 @@
 # Citadel owns the shared runtime layout from Base upwards.
 #default-preset: ${CONTAINER_NAME}-tailscale:/opt/safrano9999/CITADEL/CITADEL_TAILSCALE:Z
 TAILSCALE_VOLUMES=${CONTAINER_NAME}-tailscale:/opt/safrano9999/CITADEL/CITADEL_TAILSCALE:Z
+
+# Persistent host pictures, exposed read-only to the Citadel dashboard.
+#default-preset: ./CITADEL_BACKGROUNDS:/opt/safrano9999/CITADEL/CITADEL_DATA/backgrounds:ro,z
+CITADEL_BACKGROUND_VOLUMES=./CITADEL_BACKGROUNDS:/opt/safrano9999/CITADEL/CITADEL_DATA/backgrounds:ro,z

@@ -2,6 +2,10 @@
 #default-preset: ${CONTAINER_NAME}-tailscale:/opt/safrano9999/CITADEL/CITADEL_TAILSCALE:Z
 TAILSCALE_VOLUMES=${CONTAINER_NAME}-tailscale:/opt/safrano9999/CITADEL/CITADEL_TAILSCALE:Z
 
+# Persistent host pictures, exposed read-only to the Citadel dashboard.
+#default-preset: ./CITADEL_BACKGROUNDS:/opt/safrano9999/CITADEL/CITADEL_DATA/backgrounds:ro,z
+CITADEL_BACKGROUND_VOLUMES=./CITADEL_BACKGROUNDS:/opt/safrano9999/CITADEL/CITADEL_DATA/backgrounds:ro,z
+
 # Container port block: 2=20000-29999, TUN=no host publishing, blank=manual.
 #default-preset: TUN
 CONTAINER_NR=TUN
@@ -35,9 +39,6 @@ ADDITIONAL_LINE=Network=pasta:--map-host-loopback,169.254.1.2,--dns-host,1.1.1.1
 
 HERMES_WEBHOOK_PUBLISH_PORT=18644
 
-#required: CODEANALYST published host port
-CODEANALYST_PUBLISH_PORT=11010
-
 # Keep the image bootstrap: Tailscale, optional reset, Cloudflared, WebUI, scan.
 #container-command: image
 
@@ -66,4 +67,7 @@ CITADEL_VOLUMES=./CITADEL_DATA:/opt/safrano9999/CITADEL/CITADEL_DATA:z
 CITADEL_CAPABILITIES=NET_ADMIN,NET_RAW
 
 CITADEL_DEVICES=/dev/net/tun
+
+#required: CODEANALYST published host port
+CODEANALYST_PUBLISH_PORT=11010
 

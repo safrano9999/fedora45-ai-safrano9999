@@ -192,3 +192,26 @@ Publish the generic multiarch manifests after both complete cascades pass.
 Local rollout stops affected services, completes Smart1, then starts those
 services again. Image builds and runtime smoke tests run exclusively on
 GitHub-hosted runners.
+
+## OpenClaw instance state and Citadel background pictures
+
+The normal Core image removes generated instance state after collecting public
+plugin install records. Every later layer does the same after its configuration
+check. Native OpenClaw creates a new state database and client credential store
+on first start. `OPENCLAW_PERSISTENT=1` projects both `state/` and `client/` into
+the same instance volume. Configuration JSON remains ephemeral.
+
+Base and later layers include Citadel revision
+`45c4f753c23e29f0d85f04a494bc1cdd8a648793`, including dashboard background rotation
+and `CITADEL_TILE_BACKGROUND_OPACITY` (65 percent by default).
+`CITADEL_BACKGROUND_VOLUMES` defaults to
+`./CITADEL_BACKGROUNDS:/opt/safrano9999/CITADEL/CITADEL_DATA/backgrounds:ro,z`.
+The host directory belongs beside the instance `.env` and `.container` source
+files. Put dashboard pictures there; the container reads them through this bind.
+Appearance settings remain in the separate writable `CITADEL_DATA` bind.
+
+The GitHub-only persistence check starts two successive containers with the same
+volume, checks native plugin loading and gateway readiness, and confirms that
+the second configuration uses changed ENV settings while state and client files
+retain their identity. It runs before release and against the packaged Core
+image on both AMD64 and ARM64.

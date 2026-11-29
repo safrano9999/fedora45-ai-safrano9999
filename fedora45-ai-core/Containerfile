@@ -3,7 +3,7 @@ ARG AI_CORE_PRE_IMAGE
 FROM ${AI_CORE_PRE_IMAGE} AS core-sources
 ARG MCP_BRIDGE_RELEASE=2026.11.3
 # Git fragments pin the reviewed commits from the current default branches.
-ADD https://github.com/safrano9999/openclaw-ephemeral.git#37008de20420b4814d6dcd2157e55b1a3a5c717a /sources/openclaw-ephemeral/
+ADD https://github.com/safrano9999/openclaw-ephemeral.git#a5ac8fd1f955d328dd7c7f0843553d593c8abd31 /sources/openclaw-ephemeral/
 ADD https://github.com/safrano9999/hermes-ephemeral.git#218db76ac20faa39f2d9d71810a7b5e735072597 /sources/hermes-ephemeral/
 ADD https://github.com/safrano9999/opencode-ephemeral.git#e512153df358114f258ba591bfe01c56eb41aed0 /sources/opencode-ephemeral/
 ADD https://github.com/f24sales/litellm-free.git#031ef7cd68d938653e1384843023b377e010e80b /sources/litellm-free/
@@ -138,6 +138,8 @@ RUN chmod 0755 \
       hermes.service \
       hermes-dashboard.service \
  && systemctl is-enabled openclaw-ephemeral-init-webhooks.service
+
+RUN python3 /usr/local/libexec/openclaw-clean-build-state.py
 
 USER root
 WORKDIR /root

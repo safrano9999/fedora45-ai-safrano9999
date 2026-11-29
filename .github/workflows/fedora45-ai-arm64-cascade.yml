@@ -130,6 +130,10 @@ jobs:
             "ghcr.io/safrano9999/fedora45-ai-arm64-core:$CASCADE_TAG" \
             < .github/scripts/check-openclaw-hostname-policy.sh
 
+      - name: Verify OpenClaw persistence across container replacement
+        if: inputs.build_series == ''
+        run: python3 .github/scripts/check-openclaw-persistence.py "ghcr.io/safrano9999/fedora45-ai-arm64-core:$CASCADE_TAG"
+
   base:
     name: Build ARM64 base
     if: ${{ !cancelled() && needs.resolve.result == 'success' && (needs.core.result == 'success' || inputs.start_layer == 'base') }}

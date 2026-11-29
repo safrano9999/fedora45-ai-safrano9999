@@ -57,7 +57,7 @@ RUN --network=none \
  && rm -rf /opt/safrano9999/*/image/runtime
 
 RUN /usr/local/bin/openclaw-ephemeral.py configure \
- && find /root/.openclaw -maxdepth 1 -name 'openclaw.json*' -delete
+ && python3 /usr/local/libexec/openclaw-clean-build-state.py
 
 RUN while IFS= read -r unit || [ -n "$unit" ]; do \
       [ -n "$unit" ] || continue; \

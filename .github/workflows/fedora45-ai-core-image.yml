@@ -371,6 +371,12 @@ jobs:
             "${{ steps.refs.outputs.image }}:${{ steps.refs.outputs.version }}" \
             - < .github/scripts/check-fedora45-image.py
 
+      - name: Verify OpenClaw persistence across container replacement
+        if: inputs.build_series == ''
+        env:
+          TEST_IMAGE: ${{ steps.refs.outputs.image }}:${{ steps.refs.outputs.version }}
+        run: python3 .github/scripts/check-openclaw-persistence.py "$TEST_IMAGE"
+
       - name: Trigger Base cascade
         if: inputs.cascade && inputs.cascade_target != 'fedora45-ai-core'
         env:
