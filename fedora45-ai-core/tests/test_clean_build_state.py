@@ -20,7 +20,9 @@ class BuildStateTests(unittest.TestCase):
                 (root / name / "fixture").write_text(name)
             (root / "openclaw.json").write_text("{}")
             module.clean_build_state(root)
-            self.assertEqual({p.name for p in root.iterdir()}, {"npm", "extensions", "workspace-worker"})
+            self.assertEqual({p.name for p in root.iterdir()}, {"npm", "extensions", "workspace-worker", "client"})
+            self.assertEqual(list((root / "client").iterdir()), [])
+            self.assertEqual((root / "client").stat().st_mode & 0o777, 0o700)
 
     def test_refuses_projected_runtime_before_removing_any_files(self):
         with tempfile.TemporaryDirectory() as raw:

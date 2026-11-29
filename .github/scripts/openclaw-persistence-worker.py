@@ -19,12 +19,23 @@ def run(*command):
 
 root = Path("/root/.openclaw")
 if os.environ.get("TEST_PREFLIGHT") == "1":
-    run("python3", "/test-clean-build-state.py")
+    if os.environ["TEST_GENERATION"] == "1":
+        run("python3", "/test-clean-build-state.py")
+    else:
+        # Remove only the old image's state; retain the mounted test credentials.
+        import shutil
+        for child in root.iterdir():
+            if child.name not in {"npm", "extensions", "client", "skills", "skill-workshop"} and not child.name.startswith("workspace"):
+                if child.is_dir():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
 # Packaged checks must find a clean image without running the cleanup themselves.
-for name in ("state", "client", "agents", "openclaw.json"):
+for name in ("state", "agents", "openclaw.json"):
     assert not (root / name).exists(), f"Image contains instance data: {name}"
 run("persistainer")
-assert (root / "state").is_symlink() and (root / "client").is_symlink()
+assert (root / "state").is_symlink() and (root / "client").is_mount()
+assert not (root / "client").is_symlink()
 assert not (root / "openclaw.json").exists()
 
 

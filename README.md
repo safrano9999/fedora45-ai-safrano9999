@@ -198,8 +198,10 @@ GitHub-hosted runners.
 The normal Core image removes generated instance state after collecting public
 plugin install records. Every later layer does the same after its configuration
 check. Native OpenClaw creates a new state database and client credential store
-on first start. `OPENCLAW_PERSISTENT=1` projects both `state/` and `client/` into
-the same instance volume. Configuration JSON remains ephemeral.
+on first start. `OPENCLAW_PERSISTENT=1` keeps shared state in the existing instance volume.
+`OPENCLAW_CLIENT_VOLUMES` directly mounts a separate private client volume because
+OpenClaw rejects symlinked client directories. Back up and restore both volumes
+together. Configuration JSON remains ephemeral.
 
 Base and later layers include Citadel revision
 `45c4f753c23e29f0d85f04a494bc1cdd8a648793`, including dashboard background rotation

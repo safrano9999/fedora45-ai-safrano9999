@@ -11,6 +11,11 @@ def clean_build_state(root: Path) -> None:
     children = list(root.iterdir()) if root.exists() else []
     removable = [path for path in children
                  if path.name not in retained and not path.name.startswith("workspace")]
+    # The GitHub preflight can supply an empty client mount. Never touch a
+    # populated runtime mount, or any projected state directory.
+    empty_client_mount = root / "client"
+    if empty_client_mount.is_mount() and not any(empty_client_mount.iterdir()):
+        removable.remove(empty_client_mount)
     if any(path.is_symlink() or path.is_mount() for path in removable):
         raise RuntimeError("Refusing to clean a projected OpenClaw runtime directory")
     for path in removable:
@@ -18,6 +23,10 @@ def clean_build_state(root: Path) -> None:
             shutil.rmtree(path)
         else:
             path.unlink()
+    # A named volume copies these permissions on its first mount. OpenClaw
+    # requires a real 0700 client directory and rejects a symlink here.
+    (root / "client").mkdir(mode=0o700, exist_ok=True)
+    (root / "client").chmod(0o700)
 
 
 if __name__ == "__main__":

@@ -113,3 +113,9 @@ NATURALGROUNDING_PUBLISH_PORT=11070
 #required: SPANKER published web UI port
 SPANKER_PUBLISH_PORT=11090
 
+
+# Native client credentials require a real private directory, not a symlink.
+# Back up this volume together with the OpenClaw state volume.
+#volume-if: OPENCLAW_CLIENT_VOLUMES OPENCLAW_PERSISTENT=1
+#default-preset: ${CONTAINER_NAME}-openclaw-client:/root/.openclaw/client:Z
+OPENCLAW_CLIENT_VOLUMES=${CONTAINER_NAME}-openclaw-client:/root/.openclaw/client:Z
