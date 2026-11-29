@@ -28,6 +28,8 @@ LABEL org.opencontainers.image.source="https://github.com/safrano9999/fedora45-a
 
 USER root
 
+RUN dnf -y install libxml2-devel libxslt-devel && dnf clean all
+
 COPY --from=layer-sources /tmp/fedora45-ai-safrano9999/requirements.safrano9999.txt /requirements.safrano9999.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     sed -i 's/psycopg\[binary\]/psycopg/g' /requirements.safrano9999.txt \
