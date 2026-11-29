@@ -3,7 +3,7 @@ ARG AI_CORE_PRE_IMAGE
 FROM ${AI_CORE_PRE_IMAGE} AS core-sources
 ARG MCP_BRIDGE_RELEASE=2026.11.3
 # Git fragments pin the reviewed commits from the current default branches.
-ADD https://github.com/safrano9999/openclaw-ephemeral.git#817b68088df170b344eb6c7e42a2e0dd3bcee1bf /sources/openclaw-ephemeral/
+ADD https://github.com/safrano9999/openclaw-ephemeral.git#a14bf59a1633ac85923fdea10a145b5b9e264fb0 /sources/openclaw-ephemeral/
 ADD https://github.com/safrano9999/hermes-ephemeral.git#218db76ac20faa39f2d9d71810a7b5e735072597 /sources/hermes-ephemeral/
 ADD https://github.com/safrano9999/opencode-ephemeral.git#e512153df358114f258ba591bfe01c56eb41aed0 /sources/opencode-ephemeral/
 ADD https://github.com/f24sales/litellm-free.git#031ef7cd68d938653e1384843023b377e010e80b /sources/litellm-free/
