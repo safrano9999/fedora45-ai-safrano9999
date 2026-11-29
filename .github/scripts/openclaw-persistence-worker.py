@@ -65,7 +65,7 @@ os.environ.update({
     "OPENCLAW_GATEWAY_TOKEN": "fixture-gateway-token",
     "OPENCLAW_ALLOWED_HOSTNAMES": "127.0.0.1,localhost",
     "OPENCLAW_CONTROL_UI_ALLOWED_ORIGINS": "http://127.0.0.1:18789",
-    "OPENCLAW_HEARTBEAT_AUTOMATIONS": "0", "OPENCLAW_DISABLE_BONJOUR": "1",
+    "OPENCLAW_HEARTBEAT_AUTOMATIONS": "1", "OPENCLAW_DISABLE_BONJOUR": "1",
 })
 gateway = None
 log = Path("/tmp/openclaw-persistence-gateway.log")
