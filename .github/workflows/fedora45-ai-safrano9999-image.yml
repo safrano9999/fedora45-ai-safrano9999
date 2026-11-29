@@ -220,6 +220,8 @@ jobs:
             if test -f "$(npm root -g)/openclaw/deterministic-build.json"; then
               test -f /root/.openclaw/extensions/note/openclaw.plugin.json
             else
+              openclaw-ephemeral.py configure
+              openclaw config validate
               for plugin in brave codex mai-transcribe speaches; do
                 openclaw plugins inspect "$plugin" --json | jq -e --arg id "$plugin" ".plugin.id == \$id and .plugin.enabled == true and .plugin.status == \"loaded\" and (.install.installPath | length > 0)" >/dev/null
               done
