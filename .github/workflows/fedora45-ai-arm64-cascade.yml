@@ -1,5 +1,6 @@
 # Source of truth: SCRIPTS/githubactions. Generated copies are overwritten.
 name: fedora45-ai ARM64 cascade
+run-name: fedora45-ai ARM64 cascade [release:${{ inputs.image_tag }}]
 on:
   workflow_dispatch:
     inputs:
