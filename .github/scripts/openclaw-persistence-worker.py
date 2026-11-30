@@ -6,11 +6,14 @@ import http.server
 import json
 import os
 from pathlib import Path
+import runpy
 import sqlite3
+import sys
 import subprocess
 import threading
 import time
 import urllib.request
+from unittest.mock import patch
 
 
 def run(*command):
@@ -39,15 +42,28 @@ assert not (root / "client").is_symlink()
 assert not (root / "openclaw.json").exists()
 
 
+models = ["model-a", "model-b"]
+webhook_received = threading.Event()
+
+
 class Provider(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         body = json.dumps({"object": "list", "data": [
-            {"id": "model-a", "object": "model"}, {"id": "model-b", "object": "model"},
+            {"id": model_id, "object": "model", "context_length": 16384} for model_id in models
         ]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_POST(self):
+        if self.path != "/webhook":
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"delivered":true}')
+        webhook_received.set()
 
     def log_message(self, *args):
         pass
@@ -58,6 +74,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 generation = int(os.environ["TEST_GENERATION"])
 model = "model-a" if generation == 1 else "model-b"
 os.environ.update({
+    "LITELLM_FREE_PROVIDER": "fixture", "WEBHOOK_URL": "http://127.0.0.1:19444/webhook",
     "OPENAI_V1_PROVIDER": "fixture", "OPENAI_V1_URL": "http://127.0.0.1:19444/v1",
     "OPENAI_V1_KEY": "fixture-key", "OPENAI_V1_API_KEY_ALIAS": "FIXTURE_API_KEY",
     "OPENCLAW_DEFAULT_PROVIDER": "fixture", "OPENCLAW_DEFAULT_LLM": model,
@@ -95,6 +112,27 @@ try:
         if time.monotonic() >= deadline:
             raise TimeoutError("Gateway did not become ready")
         time.sleep(1)
+    if generation == 1 and os.environ.get("TEST_PREFLIGHT") != "1":
+        assert config["gateway"]["reload"]["mode"] == "off"
+        original = (root / "openclaw.json").read_bytes()
+        ops = root / "extensions/openclaw-mcp-server-bridge/extensions/litellm-free/lib/ops"
+        sys.path.insert(0, str(ops))
+        client = runpy.run_path(str(ops / "openclaw"), run_name="catalog_fixture")
+        common = client["common"]
+        # The integration container launches its Gateway directly, without systemd.
+        with patch.object(common, "running", side_effect=lambda _: gateway.poll() is None):
+            for current in (["model-a", "model-b"], ["model-a", "model-c"]):
+                models[:] = current
+                report = common.run_single("openclaw", dict(os.environ), None, client["update_runtime"])
+                assert report["runtime"] == "gateway_catalog_verified", report
+                assert gateway.poll() is None and (root / "openclaw.json").read_bytes() == original
+        run("openclaw", "cron", "add", "--at", "30s", "--name", "catalog-webhook-check",
+            "--agent", "main", "--session", "isolated", "--command-argv",
+            json.dumps(["/usr/local/bin/openclaw-ephemeral.py", "webhook", "--webhook", "WEBHOOK_URL"]),
+            "--no-deliver", "--json")
+        assert webhook_received.wait(100), "Scheduled webhook did not reach the local fixture"
+        assert gateway.poll() is None
+        print("Live catalog addition, removal and scheduled webhook passed.", flush=True)
     gateway.terminate()
     gateway.wait(timeout=30)
     gateway = None
