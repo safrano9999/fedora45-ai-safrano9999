@@ -32,11 +32,11 @@ TAILSCALE_VOLUMES=${CONTAINER_NAME}-tailscale:/var/lib/tailscale:Z
 #discover-podman-host-internal
 ADDITIONAL_LINE=Network=pasta:--map-host-loopback,169.254.1.2,--dns-host,1.1.1.1,--dns-host,9.9.9.9
 
-HERMES_WEBHOOK_PUBLISH_PORT=18644
-
-
 # Native client credentials require a real private directory, not a symlink.
 # Back up this volume together with the OpenClaw state volume.
 #volume-if: OPENCLAW_CLIENT_VOLUMES OPENCLAW_PERSISTENT=1
 #default-preset: ${CONTAINER_NAME}-openclaw-client:/root/.openclaw/client:Z
 OPENCLAW_CLIENT_VOLUMES=${CONTAINER_NAME}-openclaw-client:/root/.openclaw/client:Z
+
+HERMES_WEBHOOK_PUBLISH_PORT=18644
+

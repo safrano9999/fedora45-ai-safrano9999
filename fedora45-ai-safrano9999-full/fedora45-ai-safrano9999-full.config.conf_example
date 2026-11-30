@@ -161,6 +161,9 @@ HERMES_WEBHOOK_HOST=0.0.0.0
 
 HERMES_WEBHOOK_PORT=8644
 
+#required: CODEANALYST internal web UI port
+CODEANALYST_PORT=11010
+
 # WebUI transport is independent of the optional Caddyfile export.
 #choices: tcp unix
 CITADEL_WEBUI_TRANSPORT=tcp
@@ -300,9 +303,6 @@ CITADEL_CLOUDFLARE_ZONE_ID=
 
 #default-preset: insert later
 CITADEL_CLOUDFLARE_TUNNEL_ID=
-
-#required: CODEANALYST internal web UI port
-CODEANALYST_PORT=11010
 
 #container-command: image
 
