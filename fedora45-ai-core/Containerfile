@@ -6,7 +6,7 @@ ARG MCP_BRIDGE_RELEASE=2026.11.3
 ADD https://github.com/safrano9999/openclaw-ephemeral.git#1c0ced6639c39a500b96bbe46668fb49f00c5e1d /sources/openclaw-ephemeral/
 ADD https://github.com/safrano9999/hermes-ephemeral.git#218db76ac20faa39f2d9d71810a7b5e735072597 /sources/hermes-ephemeral/
 ADD https://github.com/safrano9999/opencode-ephemeral.git#e512153df358114f258ba591bfe01c56eb41aed0 /sources/opencode-ephemeral/
-ADD https://github.com/f24sales/litellm-free.git#71ac0eb117ecf67244969b5c4ba6a4313fdc510a /sources/litellm-free/
+ADD https://github.com/f24sales/litellm-free.git#a3cef1b3c3f35be5a122bd589fb39934e7932b01 /sources/litellm-free/
 RUN --mount=type=secret,id=GH_TOKEN,env=GH_TOKEN,required=true \
     gh release download "${MCP_BRIDGE_RELEASE}" --repo safrano9999/openclaw-mcp-server-bridge \
       --pattern openclaw-mcp-server-bridge-latest.zip \
