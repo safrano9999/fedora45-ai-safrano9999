@@ -94,6 +94,9 @@ KACHELMANN_MCP_PUBLISH_PORT=8000
 #optional: Host theme directory bind, e.g. ../KACHELMANN-themes/themes:/opt/kachelmann/themes:ro,z
 KACHELMANN_THEME_VOLUMES=
 
+#optional: Private persistent storage for SSHRI applications and login state
+SSHRI_DATA_VOLUMES=
+
 ADDITIONAL_LINE_02=NoNewPrivileges=true
 
 ADDITIONAL_LINE_03=Pull=never

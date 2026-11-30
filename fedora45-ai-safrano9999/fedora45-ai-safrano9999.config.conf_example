@@ -335,6 +335,22 @@ KACHELMANN_MOTIVATION=0
 #default-preset: 1
 KACHELMANN_STATUS_PDF=1
 
+#choices: true false
+#default-preset: true
+SSHRI_ENABLED=true
+
+#default-preset: 0.0.0.0
+SSHRI_HOST=0.0.0.0
+
+#default-preset: 8089
+SSHRI_PORT=8089
+
+#optional: Canonical HTTPS hostname for public links
+SSHRI_PUBLIC_HOST=
+
+#default-preset: /var/lib/sshri
+SSHRI_DATA_DIR=/var/lib/sshri
+
 #required: JUGO internal web UI port
 JUGO_PORT=11020
 
