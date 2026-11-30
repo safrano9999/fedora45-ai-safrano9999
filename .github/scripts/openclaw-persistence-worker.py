@@ -48,6 +48,7 @@ webhook_received = threading.Event()
 
 class Provider(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        print(f"Fixture GET {self.path}", flush=True)
         body = json.dumps({"object": "list", "data": [
             {"id": model_id, "object": "model", "context_length": 16384} for model_id in models
         ]}).encode()
@@ -123,7 +124,15 @@ try:
         with patch.object(common, "running", side_effect=lambda _: gateway.poll() is None):
             for current in (["model-a", "model-b"], ["model-a", "model-c"]):
                 models[:] = current
-                report = common.run_single("openclaw", dict(os.environ), None, client["update_runtime"])
+                try:
+                    report = common.run_single("openclaw", dict(os.environ), None, client["update_runtime"])
+                except common.RefreshError:
+                    for view in ("all", "default", "provider-config"):
+                        query = {"provider": "fixture", "view": view, "includeDetails": True}
+                        check = subprocess.run(["openclaw", "gateway", "call", "models.list", "--params",
+                                                json.dumps(query), "--json"], capture_output=True, text=True)
+                        print(f"Fixture view {view}: {check.stdout[:3200]} {check.stderr[-500:]}", flush=True)
+                    raise
                 assert report["runtime"] == "gateway_catalog_verified", report
                 assert gateway.poll() is None and (root / "openclaw.json").read_bytes() == original
         run("openclaw", "cron", "add", "--at", "30s", "--name", "catalog-webhook-check",

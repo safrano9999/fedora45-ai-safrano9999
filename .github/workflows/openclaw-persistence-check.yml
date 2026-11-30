@@ -2,6 +2,11 @@
 name: OpenClaw persistence checks
 on:
   workflow_dispatch:
+    inputs:
+      candidate_tag:
+        description: Test a published candidate image with its packaged sources
+        required: false
+        type: string
 permissions:
   contents: read
   packages: read
@@ -22,12 +27,14 @@ jobs:
       - name: Free runner disk space
         run: .github/scripts/free-runner-disk-space.sh
       - name: Read the reviewed Ephemeral revision
+        if: inputs.candidate_tag == ''
         id: source
         run: |
           revision="$(sed -n 's|^ADD https://github.com/safrano9999/openclaw-ephemeral.git#\([0-9a-f]*\) .*|\1|p' fedora45-ai-core/Containerfile)"
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: inputs.candidate_tag == ''
         with:
           repository: safrano9999/openclaw-ephemeral
           ref: ${{ steps.source.outputs.revision }}
@@ -38,9 +45,16 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - name: Test the source before rebuilding images
+      - name: Test replacement and catalog refresh
         env:
           TEST_IMAGE: ${{ matrix.image }}
+          CANDIDATE_TAG: ${{ inputs.candidate_tag }}
         run: |
+          args=(--ephemeral ephemeral-source)
+          if [[ -n "$CANDIDATE_TAG" ]]; then
+            [[ "$CANDIDATE_TAG" =~ ^[0-9]{4}\.[0-9]+\.[0-9]+$ ]]
+            TEST_IMAGE="${TEST_IMAGE%:*}:$CANDIDATE_TAG"
+            args=()
+          fi
           docker pull "$TEST_IMAGE"
-          python3 .github/scripts/check-openclaw-persistence.py "$TEST_IMAGE" --ephemeral ephemeral-source
+          python3 .github/scripts/check-openclaw-persistence.py "$TEST_IMAGE" "${args[@]}"
